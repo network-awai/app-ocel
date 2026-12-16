@@ -3,7 +3,10 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { WasmModule } from './WasmModule.js';
 import type { XrpcAdapter } from './XrpcAdapter.js';
+import type { KotobaSchema } from './KotobaSchema.js';
 import type { AiueosPublication } from './AiueosPublication.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -19,6 +22,7 @@ import type {
 
 export namespace OcelEvent {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'emittedAt'
@@ -26,19 +30,29 @@ export namespace OcelEvent {
     | 'eventName'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isVerified'
-    | 'payloadHash'
-    | 'schemaVersion'
+    | 'isPublished'
+    | 'ontologyVerificationState'
+    | 'payloadDigest'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly processedEvents: WasmModule.ObjectSet;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly governingSchemas: KotobaSchema.ObjectSet;
     readonly publications: AiueosPublication.ObjectSet;
-    readonly routingAdapter: $SingleLinkAccessor<XrpcAdapter>;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
+    readonly sourceModules: WasmModule.ObjectSet;
+    readonly targetAdapters: XrpcAdapter.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -84,21 +98,27 @@ export namespace OcelEvent {
     /**
      *   property status: active
      *
-     *   display name: 'IsVerified'
+     *   display name: 'IsPublished'
      */
-    readonly isVerified: $PropType['boolean'] | undefined;
+    readonly isPublished: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PayloadHash'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly payloadHash: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SchemaVersion'
+     *   display name: 'PayloadDigest'
      */
-    readonly schemaVersion: $PropType['integer'] | undefined;
+    readonly payloadDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -141,7 +161,7 @@ export interface OcelEvent extends $ObjectTypeDefinition {
     strictProps: OcelEvent.StrictProps;
     requiredProps: 'entityId';
     apiName: 'OcelEvent';
-    description: 'A single event record flowing through the Ocel pipeline, typed via Kotoba S-form definitions.';
+    description: 'A domain event emitted by the Ocel pipeline, validated and published to Aiueos.';
     displayName: 'Ocel Event';
     icon: {
       type: 'blueprint';
@@ -150,20 +170,29 @@ export interface OcelEvent extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      processedEvents: $ObjectMetadata.Link<WasmModule, true>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      governingSchemas: $ObjectMetadata.Link<KotobaSchema, true>;
       publications: $ObjectMetadata.Link<AiueosPublication, true>;
-      routingAdapter: $ObjectMetadata.Link<XrpcAdapter, false>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
+      sourceModules: $ObjectMetadata.Link<WasmModule, true>;
+      targetAdapters: $ObjectMetadata.Link<XrpcAdapter, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -209,21 +238,27 @@ export interface OcelEvent extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsVerified'
+       *   display name: 'IsPublished'
        */
-      isVerified: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isPublished: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PayloadHash'
+       *   display name: 'OntologyVerificationState'
        */
-      payloadHash: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SchemaVersion'
+       *   display name: 'PayloadDigest'
        */
-      schemaVersion: $PropertyDef<'integer', 'nullable', 'single'>;
+      payloadDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

@@ -17,6 +17,7 @@ import type {
 
 export namespace MigrationWave {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'completedAt'
     | 'createdAt'
     | 'egressPermitted'
@@ -24,17 +25,24 @@ export namespace MigrationWave {
     | 'executionMode'
     | 'governanceStatus'
     | 'isComplete'
-    | 'migrationPlan'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'startedAt'
     | 'updatedAt'
     | 'validationDigest'
     | 'waveNumber';
 
   export interface Links {
-    readonly migratedModules: WasmModule.ObjectSet;
+    readonly migratedModules: $SingleLinkAccessor<WasmModule>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -80,9 +88,15 @@ export namespace MigrationWave {
     /**
      *   property status: active
      *
-     *   display name: 'MigrationPlan'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly migrationPlan: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +151,7 @@ export interface MigrationWave extends $ObjectTypeDefinition {
     strictProps: MigrationWave.StrictProps;
     requiredProps: 'entityId';
     apiName: 'MigrationWave';
-    description: 'A versioned migration wave tracking the TypeScript-native migration of the Ocel pipeline.';
+    description: 'A tracked migration wave for TypeScript-native migration of Ocel components.';
     displayName: 'Migration Wave';
     icon: {
       type: 'blueprint';
@@ -146,18 +160,24 @@ export interface MigrationWave extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      migratedModules: $ObjectMetadata.Link<WasmModule, true>;
+      migratedModules: $ObjectMetadata.Link<WasmModule, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -203,9 +223,15 @@ export interface MigrationWave extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'MigrationPlan'
+       *   display name: 'OntologyVerificationState'
        */
-      migrationPlan: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

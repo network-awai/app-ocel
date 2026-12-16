@@ -2,7 +2,7 @@
   "actionTypes": {
     "activate-xrpc-adapter": {
       "apiName": "activate-xrpc-adapter",
-      "description": "Set an XRPC adapter to active status and record its deployed endpoint URL.",
+      "description": "Activates the adapter, sets isActive to true, and records the activation timestamp.",
       "displayName": "Activate XRPC Adapter",
       "operations": [
         {
@@ -11,6 +11,15 @@
         }
       ],
       "parameters": {
+        "activatedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "ActivatedAt",
+          "required": false,
+          "typeClasses": []
+        },
         "adapterName": {
           "dataType": {
             "type": "string"
@@ -20,12 +29,12 @@
           "required": true,
           "typeClasses": []
         },
-        "avgLatencyMs": {
+        "canonicalTargetId": {
           "dataType": {
-            "type": "double"
+            "type": "string"
           },
           "description": "",
-          "displayName": "AvgLatencyMs",
+          "displayName": "CanonicalTargetId",
           "required": false,
           "typeClasses": []
         },
@@ -133,16 +142,25 @@
           },
           "description": "",
           "displayName": "IsActive",
+          "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
-        "requestCount": {
+        "repositoryAnchorId": {
           "dataType": {
-            "type": "integer"
+            "type": "string"
           },
           "description": "",
-          "displayName": "RequestCount",
-          "required": true,
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -169,7 +187,7 @@
     },
     "compile-wasm-module": {
       "apiName": "compile-wasm-module",
-      "description": "Trigger recompilation of a WASM module from its Clojure source and update buildTimestamp and binarySizeBytes.",
+      "description": "Compiles the source artifact into a WASM binary and records the compilation timestamp and source hash.",
       "displayName": "Compile WASM Module",
       "operations": [
         {
@@ -178,21 +196,21 @@
         }
       ],
       "parameters": {
-        "binarySizeBytes": {
+        "canonicalTargetId": {
           "dataType": {
-            "type": "integer"
+            "type": "string"
           },
           "description": "",
-          "displayName": "BinarySizeBytes",
+          "displayName": "CanonicalTargetId",
           "required": false,
           "typeClasses": []
         },
-        "buildTimestamp": {
+        "compiledAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "BuildTimestamp",
+          "displayName": "CompiledAt",
           "required": true,
           "typeClasses": []
         },
@@ -285,12 +303,12 @@
             }
           }
         },
-        "isPublicationReady": {
+        "isCompiled": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsPublicationReady",
+          "displayName": "IsCompiled",
           "required": false,
           "typeClasses": []
         },
@@ -303,12 +321,30 @@
           "required": true,
           "typeClasses": []
         },
-        "sourceLanguage": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "SourceLanguage",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "sourceHash": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "SourceHash",
           "required": true,
           "typeClasses": []
         },
@@ -336,7 +372,7 @@
     },
     "complete-migration-wave": {
       "apiName": "complete-migration-wave",
-      "description": "Mark a migration wave as complete, setting completedAt and isComplete to true.",
+      "description": "Marks the migration wave as complete, records the completion timestamp, and sets isComplete to true.",
       "displayName": "Complete Migration Wave",
       "operations": [
         {
@@ -345,13 +381,22 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "completedAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
           "displayName": "CompletedAt",
-          "required": false,
+          "required": true,
           "typeClasses": []
         },
         "createdAt": {
@@ -452,13 +497,22 @@
           "required": false,
           "typeClasses": []
         },
-        "migrationPlan": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "MigrationPlan",
-          "required": true,
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "startedAt": {
@@ -503,8 +557,8 @@
     },
     "publish-event-to-aiueos": {
       "apiName": "publish-event-to-aiueos",
-      "description": "Create a new AIUEOS publication record linking an Ocel event to the dApp layer with provenance hash.",
-      "displayName": "Publish Event to AIUEOS",
+      "description": "Creates a publication record and delivers the event payload to the Aiueos dApp endpoint.",
+      "displayName": "Publish Event to Aiueos",
       "operations": [
         {
           "objectTypeApiName": "AiueosPublication",
@@ -512,6 +566,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -601,30 +664,30 @@
             }
           }
         },
-        "isImmutable": {
+        "isDelivered": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsImmutable",
+          "displayName": "IsDelivered",
           "required": false,
           "typeClasses": []
         },
-        "provenanceHash": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ProvenanceHash",
-          "required": true,
+          "displayName": "OntologyVerificationState",
+          "required": false,
           "typeClasses": []
         },
-        "publicationUri": {
+        "publicationDigest": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "PublicationUri",
+          "displayName": "PublicationDigest",
           "required": true,
           "typeClasses": []
         },
@@ -634,6 +697,24 @@
           },
           "description": "",
           "displayName": "PublishedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "retryCount": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "RetryCount",
           "required": true,
           "typeClasses": []
         },
@@ -661,7 +742,7 @@
     },
     "verify-event-payload": {
       "apiName": "verify-event-payload",
-      "description": "Cryptographically verify the payload hash of an Ocel event and set isVerified to true.",
+      "description": "Validates the event payload against the governing Kotoba schema and computes the payload digest.",
       "displayName": "Verify Event Payload",
       "operations": [
         {
@@ -670,6 +751,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -694,7 +784,7 @@
           },
           "description": "",
           "displayName": "EmittedAt",
-          "required": false,
+          "required": true,
           "typeClasses": []
         },
         "entityId": {
@@ -777,31 +867,40 @@
             }
           }
         },
-        "isVerified": {
+        "isPublished": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsVerified",
+          "displayName": "IsPublished",
           "required": false,
           "typeClasses": []
         },
-        "payloadHash": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "PayloadHash",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "payloadDigest": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "PayloadDigest",
           "required": true,
           "typeClasses": []
         },
-        "schemaVersion": {
+        "repositoryAnchorId": {
           "dataType": {
-            "type": "integer"
+            "type": "string"
           },
           "description": "",
-          "displayName": "SchemaVersion",
-          "required": true,
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -829,117 +928,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for network-awai/app-ocel under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "AiueosPublication": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -948,11 +1039,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "sourceEvent",
+          "apiName": "publishedEvent",
           "cardinality": "ONE",
-          "displayName": "sourceEvent",
+          "displayName": "publishedEvent",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.OcelEvent.event-published-as.AiueosPublication",
+          "linkTypeRid": "ri.OcelEvent.publishes-to-aiueos.AiueosPublication",
           "objectTypeApiName": "OcelEvent",
           "status": "ACTIVE"
         }
@@ -961,8 +1052,8 @@
         "aliases": [],
         "apiName": "AiueosPublication",
         "datasources": [],
-        "description": "A publication record in the AIUEOS dApp layer, linking event provenance to on-chain or distributed storage.",
-        "displayName": "AIUEOS Publication",
+        "description": "A publication record tracking the delivery of an event to the Aiueos dApp.",
+        "displayName": "Aiueos Publication",
         "icon": {
           "color": "#2D72D2",
           "name": "cube",
@@ -971,6 +1062,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.AiueosPublication.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1031,36 +1134,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isImmutable": {
+          "isDelivered": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsImmutable",
-            "rid": "ri.AiueosPublication.isImmutable",
+            "displayName": "IsDelivered",
+            "rid": "ri.AiueosPublication.isDelivered",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "provenanceHash": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ProvenanceHash",
-            "rid": "ri.AiueosPublication.provenanceHash",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.AiueosPublication.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "publicationUri": {
+          "publicationDigest": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "PublicationUri",
-            "rid": "ri.AiueosPublication.publicationUri",
+            "displayName": "PublicationDigest",
+            "rid": "ri.AiueosPublication.publicationDigest",
             "status": {
               "type": "active"
             },
@@ -1073,6 +1176,30 @@
             },
             "displayName": "PublishedAt",
             "rid": "ri.AiueosPublication.publishedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.AiueosPublication.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "retryCount": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "RetryCount",
+            "rid": "ri.AiueosPublication.retryCount",
             "status": {
               "type": "active"
             },
@@ -1113,7 +1240,7 @@
     "KotobaSchema": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1122,12 +1249,12 @@
       },
       "linkTypes": [
         {
-          "apiName": "governingSchema",
+          "apiName": "validatedEvents",
           "cardinality": "ONE",
-          "displayName": "governingSchema",
+          "displayName": "validatedEvents",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.WasmModule.module-conforms-to-schema.KotobaSchema",
-          "objectTypeApiName": "WasmModule",
+          "linkTypeRid": "ri.OcelEvent.validates-against-schema.KotobaSchema",
+          "objectTypeApiName": "OcelEvent",
           "status": "ACTIVE"
         }
       ],
@@ -1135,8 +1262,8 @@
         "aliases": [],
         "apiName": "KotobaSchema",
         "datasources": [],
-        "description": "A Kotoba S-form type definition governing event shape and validation rules.",
-        "displayName": "Kotoba S-Form Schema",
+        "description": "A Kotoba S-form schema definition governing event structure and validation.",
+        "displayName": "Kotoba Schema",
         "icon": {
           "color": "#2D72D2",
           "name": "cube",
@@ -1145,6 +1272,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.KotobaSchema.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1217,24 +1356,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isStrict": {
+          "isLocked": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsStrict",
-            "rid": "ri.KotobaSchema.isStrict",
+            "displayName": "IsLocked",
+            "rid": "ri.KotobaSchema.isLocked",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "lastModifiedAt": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "LastModifiedAt",
-            "rid": "ri.KotobaSchema.lastModifiedAt",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.KotobaSchema.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.KotobaSchema.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1276,6 +1427,18 @@
             },
             "typeClasses": [],
             "visibility": "NORMAL"
+          },
+          "version": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Version",
+            "rid": "ri.KotobaSchema.version",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
           }
         },
         "rid": "ri.KotobaSchema",
@@ -1287,7 +1450,7 @@
     "MigrationWave": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1297,9 +1460,10 @@
       "linkTypes": [
         {
           "apiName": "migratedModules",
-          "cardinality": "MANY",
+          "cardinality": "ONE",
           "displayName": "migratedModules",
-          "linkTypeRid": "ri.MigrationWave.wave-governs-migration.WasmModule",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.WasmModule.tracks-migration.MigrationWave",
           "objectTypeApiName": "WasmModule",
           "status": "ACTIVE"
         }
@@ -1308,7 +1472,7 @@
         "aliases": [],
         "apiName": "MigrationWave",
         "datasources": [],
-        "description": "A versioned migration wave tracking the TypeScript-native migration of the Ocel pipeline.",
+        "description": "A tracked migration wave for TypeScript-native migration of Ocel components.",
         "displayName": "Migration Wave",
         "icon": {
           "color": "#2D72D2",
@@ -1318,6 +1482,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.MigrationWave.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "completedAt": {
             "dataType": {
               "type": "timestamp"
@@ -1402,12 +1578,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "migrationPlan": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "MigrationPlan",
-            "rid": "ri.MigrationWave.migrationPlan",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.MigrationWave.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.MigrationWave.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1472,7 +1660,7 @@
     "OcelEvent": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1481,28 +1669,53 @@
       },
       "linkTypes": [
         {
-          "apiName": "processedEvents",
+          "apiName": "sourceModules",
           "cardinality": "MANY",
-          "displayName": "processedEvents",
-          "linkTypeRid": "ri.OcelEvent.event-processed-by-module.WasmModule",
+          "displayName": "sourceModules",
+          "linkTypeRid": "ri.OcelEvent.compiles-wasm-module.WasmModule",
           "objectTypeApiName": "WasmModule",
           "status": "ACTIVE"
         },
         {
-          "apiName": "routingAdapter",
-          "cardinality": "ONE",
-          "displayName": "routingAdapter",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.XrpcAdapter.adapter-routes-event.OcelEvent",
+          "apiName": "targetAdapters",
+          "cardinality": "MANY",
+          "displayName": "targetAdapters",
+          "linkTypeRid": "ri.OcelEvent.routes-to-adapter.XrpcAdapter",
           "objectTypeApiName": "XrpcAdapter",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "governingSchemas",
+          "cardinality": "MANY",
+          "displayName": "governingSchemas",
+          "linkTypeRid": "ri.OcelEvent.validates-against-schema.KotobaSchema",
+          "objectTypeApiName": "KotobaSchema",
           "status": "ACTIVE"
         },
         {
           "apiName": "publications",
           "cardinality": "MANY",
           "displayName": "publications",
-          "linkTypeRid": "ri.OcelEvent.event-published-as.AiueosPublication",
+          "linkTypeRid": "ri.OcelEvent.publishes-to-aiueos.AiueosPublication",
           "objectTypeApiName": "AiueosPublication",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "repositoryAnchor",
+          "cardinality": "ONE",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.ocel-event-pipeline-to-repository-anchor.OcelEvent",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.ocel-event-pipeline-to-canonical-parent.OcelEvent",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -1510,7 +1723,7 @@
         "aliases": [],
         "apiName": "OcelEvent",
         "datasources": [],
-        "description": "A single event record flowing through the Ocel pipeline, typed via Kotoba S-form definitions.",
+        "description": "A domain event emitted by the Ocel pipeline, validated and published to Aiueos.",
         "displayName": "Ocel Event",
         "icon": {
           "color": "#2D72D2",
@@ -1520,6 +1733,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.OcelEvent.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1604,36 +1829,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isVerified": {
+          "isPublished": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsVerified",
-            "rid": "ri.OcelEvent.isVerified",
+            "displayName": "IsPublished",
+            "rid": "ri.OcelEvent.isPublished",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "payloadHash": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "PayloadHash",
-            "rid": "ri.OcelEvent.payloadHash",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.OcelEvent.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "schemaVersion": {
+          "payloadDigest": {
             "dataType": {
-              "type": "integer"
+              "type": "string"
             },
-            "displayName": "SchemaVersion",
-            "rid": "ri.OcelEvent.schemaVersion",
+            "displayName": "PayloadDigest",
+            "rid": "ri.OcelEvent.payloadDigest",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.OcelEvent.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1674,7 +1911,7 @@
     "WasmModule": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1683,28 +1920,19 @@
       },
       "linkTypes": [
         {
-          "apiName": "processingModule",
+          "apiName": "compiledEvents",
           "cardinality": "ONE",
-          "displayName": "processingModule",
+          "displayName": "compiledEvents",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.OcelEvent.event-processed-by-module.WasmModule",
+          "linkTypeRid": "ri.OcelEvent.compiles-wasm-module.WasmModule",
           "objectTypeApiName": "OcelEvent",
           "status": "ACTIVE"
         },
         {
-          "apiName": "conformingModules",
+          "apiName": "migrationWaves",
           "cardinality": "MANY",
-          "displayName": "conformingModules",
-          "linkTypeRid": "ri.WasmModule.module-conforms-to-schema.KotobaSchema",
-          "objectTypeApiName": "KotobaSchema",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "governingWave",
-          "cardinality": "ONE",
-          "displayName": "governingWave",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.MigrationWave.wave-governs-migration.WasmModule",
+          "displayName": "migrationWaves",
+          "linkTypeRid": "ri.WasmModule.tracks-migration.MigrationWave",
           "objectTypeApiName": "MigrationWave",
           "status": "ACTIVE"
         }
@@ -1713,7 +1941,7 @@
         "aliases": [],
         "apiName": "WasmModule",
         "datasources": [],
-        "description": "A compiled WebAssembly artifact produced from Clojure source, used for event processing.",
+        "description": "A compiled WebAssembly module used for event processing or validation.",
         "displayName": "WASM Module",
         "icon": {
           "color": "#2D72D2",
@@ -1723,24 +1951,24 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "binarySizeBytes": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "integer"
+              "type": "string"
             },
-            "displayName": "BinarySizeBytes",
-            "rid": "ri.WasmModule.binarySizeBytes",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.WasmModule.canonicalTargetId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "buildTimestamp": {
+          "compiledAt": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "BuildTimestamp",
-            "rid": "ri.WasmModule.buildTimestamp",
+            "displayName": "CompiledAt",
+            "rid": "ri.WasmModule.compiledAt",
             "status": {
               "type": "active"
             },
@@ -1807,12 +2035,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isPublicationReady": {
+          "isCompiled": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsPublicationReady",
-            "rid": "ri.WasmModule.isPublicationReady",
+            "displayName": "IsCompiled",
+            "rid": "ri.WasmModule.isCompiled",
             "status": {
               "type": "active"
             },
@@ -1831,12 +2059,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "sourceLanguage": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "SourceLanguage",
-            "rid": "ri.WasmModule.sourceLanguage",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.WasmModule.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.WasmModule.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "sourceHash": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "SourceHash",
+            "rid": "ri.WasmModule.sourceHash",
             "status": {
               "type": "active"
             },
@@ -1877,7 +2129,7 @@
     "XrpcAdapter": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1887,9 +2139,10 @@
       "linkTypes": [
         {
           "apiName": "routedEvents",
-          "cardinality": "MANY",
+          "cardinality": "ONE",
           "displayName": "routedEvents",
-          "linkTypeRid": "ri.XrpcAdapter.adapter-routes-event.OcelEvent",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.OcelEvent.routes-to-adapter.XrpcAdapter",
           "objectTypeApiName": "OcelEvent",
           "status": "ACTIVE"
         }
@@ -1898,7 +2151,7 @@
         "aliases": [],
         "apiName": "XrpcAdapter",
         "datasources": [],
-        "description": "A Cloudflare Worker adapter bridging AT Protocol XRPC endpoints to the Ocel event pipeline.",
+        "description": "An adapter instance that bridges Ocel events to XRPC endpoints.",
         "displayName": "XRPC Adapter",
         "icon": {
           "color": "#2D72D2",
@@ -1908,6 +2161,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "activatedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "ActivatedAt",
+            "rid": "ri.XrpcAdapter.activatedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "adapterName": {
             "dataType": {
               "type": "string"
@@ -1920,12 +2185,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "avgLatencyMs": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "double"
+              "type": "string"
             },
-            "displayName": "AvgLatencyMs",
-            "rid": "ri.XrpcAdapter.avgLatencyMs",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.XrpcAdapter.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -2016,12 +2281,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "requestCount": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "integer"
+              "type": "string"
             },
-            "displayName": "RequestCount",
-            "rid": "ri.XrpcAdapter.requestCount",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.XrpcAdapter.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.XrpcAdapter.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -2058,54 +2335,176 @@
         "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "ocelEventPipelineGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "ocelEventPipelineGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.ocel-event-pipeline-to-repository-anchor.OcelEvent",
+          "objectTypeApiName": "OcelEvent",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "ocelEventPipelineDomainItems",
+          "cardinality": "MANY",
+          "displayName": "ocelEventPipelineDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.ocel-event-pipeline-to-canonical-parent.OcelEvent",
+          "objectTypeApiName": "OcelEvent",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
+      },
+      "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "networkAwaiAppOcel",
-    "description": "Ontology for the Ocel event pipeline spanning WASM compilation, Kotoba S-form event schemas, XRPC adapter transport, and AIUEOS dApp publication.",
-    "displayName": "Ocel Event Network",
+    "description": "Ontology for the Ocel event pipeline covering WASM compilation, XRPC adapter deployment, Kotoba schema governance, and Aiueos publication lifecycle.",
+    "displayName": "Ocel Event Pipeline",
     "rid": "ri.ontology.main.ontology.network-awai-app-ocel-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },

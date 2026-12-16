@@ -17,23 +17,32 @@ import type {
 
 export namespace AiueosPublication {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isImmutable'
-    | 'provenanceHash'
-    | 'publicationUri'
+    | 'isDelivered'
+    | 'ontologyVerificationState'
+    | 'publicationDigest'
     | 'publishedAt'
+    | 'repositoryAnchorId'
+    | 'retryCount'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly sourceEvent: $SingleLinkAccessor<OcelEvent>;
+    readonly publishedEvent: $SingleLinkAccessor<OcelEvent>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -67,27 +76,39 @@ export namespace AiueosPublication {
     /**
      *   property status: active
      *
-     *   display name: 'IsImmutable'
+     *   display name: 'IsDelivered'
      */
-    readonly isImmutable: $PropType['boolean'] | undefined;
+    readonly isDelivered: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ProvenanceHash'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly provenanceHash: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PublicationUri'
+     *   display name: 'PublicationDigest'
      */
-    readonly publicationUri: $PropType['string'] | undefined;
+    readonly publicationDigest: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'PublishedAt'
      */
     readonly publishedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RetryCount'
+     */
+    readonly retryCount: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -130,8 +151,8 @@ export interface AiueosPublication extends $ObjectTypeDefinition {
     strictProps: AiueosPublication.StrictProps;
     requiredProps: 'entityId';
     apiName: 'AiueosPublication';
-    description: 'A publication record in the AIUEOS dApp layer, linking event provenance to on-chain or distributed storage.';
-    displayName: 'AIUEOS Publication';
+    description: 'A publication record tracking the delivery of an event to the Aiueos dApp.';
+    displayName: 'Aiueos Publication';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -139,18 +160,24 @@ export interface AiueosPublication extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      sourceEvent: $ObjectMetadata.Link<OcelEvent, false>;
+      publishedEvent: $ObjectMetadata.Link<OcelEvent, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -184,27 +211,39 @@ export interface AiueosPublication extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsImmutable'
+       *   display name: 'IsDelivered'
        */
-      isImmutable: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isDelivered: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ProvenanceHash'
+       *   display name: 'OntologyVerificationState'
        */
-      provenanceHash: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PublicationUri'
+       *   display name: 'PublicationDigest'
        */
-      publicationUri: $PropertyDef<'string', 'nullable', 'single'>;
+      publicationDigest: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'PublishedAt'
        */
       publishedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RetryCount'
+       */
+      retryCount: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *

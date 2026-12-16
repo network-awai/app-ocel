@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for network-awai/app-ocel under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -84,21 +128,23 @@ export const objOcelEvent = defineObject({
   apiName: "OcelEvent",
   displayName: "Ocel Event",
   pluralDisplayName: "Ocel Events",
-  description: "A single event record flowing through the Ocel pipeline, typed via Kotoba S-form definitions.",
+  description: "A domain event emitted by the Ocel pipeline, validated and published to Aiueos.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     eventName: str(),
-    payloadHash: str(),
-    schemaVersion: int(),
+    payloadDigest: str(),
     emittedAt: ts(),
-    isVerified: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    isPublished: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -108,44 +154,23 @@ export const objWasmModule = defineObject({
   apiName: "WasmModule",
   displayName: "WASM Module",
   pluralDisplayName: "WASM Modules",
-  description: "A compiled WebAssembly artifact produced from Clojure source, used for event processing.",
+  description: "A compiled WebAssembly module used for event processing or validation.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     moduleName: str(),
-    sourceLanguage: str(),
-    buildTimestamp: ts(),
-    binarySizeBytes: int(),
-    isPublicationReady: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objKotobaSchema = defineObject({
-  apiName: "KotobaSchema",
-  displayName: "Kotoba S-Form Schema",
-  pluralDisplayName: "Kotoba S-Form Schemas",
-  description: "A Kotoba S-form type definition governing event shape and validation rules.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    schemaName: str(),
-    fieldCount: int(),
-    lastModifiedAt: ts(),
-    isStrict: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    sourceHash: str(),
+    compiledAt: ts(),
+    isCompiled: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -155,7 +180,7 @@ export const objXrpcAdapter = defineObject({
   apiName: "XrpcAdapter",
   displayName: "XRPC Adapter",
   pluralDisplayName: "XRPC Adapters",
-  description: "A Cloudflare Worker adapter bridging AT Protocol XRPC endpoints to the Ocel event pipeline.",
+  description: "An adapter instance that bridges Ocel events to XRPC endpoints.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
@@ -163,13 +188,41 @@ export const objXrpcAdapter = defineObject({
     entityId: str(),
     adapterName: str(),
     endpointUrl: str(),
-    requestCount: int(),
-    avgLatencyMs: dbl(),
     isActive: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    activatedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objKotobaSchema = defineObject({
+  apiName: "KotobaSchema",
+  displayName: "Kotoba Schema",
+  pluralDisplayName: "Kotoba Schemas",
+  description: "A Kotoba S-form schema definition governing event structure and validation.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    schemaName: str(),
+    version: str(),
+    fieldCount: int(),
+    isLocked: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -177,22 +230,25 @@ export const objXrpcAdapter = defineObject({
 
 export const objAiueosPublication = defineObject({
   apiName: "AiueosPublication",
-  displayName: "AIUEOS Publication",
-  pluralDisplayName: "AIUEOS Publications",
-  description: "A publication record in the AIUEOS dApp layer, linking event provenance to on-chain or distributed storage.",
+  displayName: "Aiueos Publication",
+  pluralDisplayName: "Aiueos Publications",
+  description: "A publication record tracking the delivery of an event to the Aiueos dApp.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    publicationUri: str(),
-    provenanceHash: str(),
+    publicationDigest: str(),
     publishedAt: ts(),
-    isImmutable: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    retryCount: int(),
+    isDelivered: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -202,75 +258,63 @@ export const objMigrationWave = defineObject({
   apiName: "MigrationWave",
   displayName: "Migration Wave",
   pluralDisplayName: "Migration Waves",
-  description: "A versioned migration wave tracking the TypeScript-native migration of the Ocel pipeline.",
+  description: "A tracked migration wave for TypeScript-native migration of Ocel components.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     waveNumber: int(),
-    migrationPlan: str(),
     startedAt: ts(),
     completedAt: ts(),
     isComplete: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkEventProcessedByModule = defineLink({
-  apiName: "eventProcessedByModule",
+export const linkCompilesWasmModule = defineLink({
+  apiName: "compilesWasmModule",
   one: {
     object: objOcelEvent,
     metadata: {
-      apiName: "processedEvents",
-      displayName: "processedEvents",
-      pluralDisplayName: "processedEvents",
+      apiName: "sourceModules",
+      displayName: "sourceModules",
+      pluralDisplayName: "sourceModules",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objWasmModule,
     metadata: {
-      apiName: "processingModule",
-      displayName: "processingModule",
-      pluralDisplayName: "processingModule",
+      apiName: "compiledEvents",
+      displayName: "compiledEvents",
+      pluralDisplayName: "compiledEvents",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkModuleConformsToSchema = defineLink({
-  apiName: "moduleConformsToSchema",
+export const linkRoutesToAdapter = defineLink({
+  apiName: "routesToAdapter",
   one: {
-    object: objWasmModule,
+    object: objOcelEvent,
     metadata: {
-      apiName: "conformingModules",
-      displayName: "conformingModules",
-      pluralDisplayName: "conformingModules",
+      apiName: "targetAdapters",
+      displayName: "targetAdapters",
+      pluralDisplayName: "targetAdapters",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objKotobaSchema,
-    metadata: {
-      apiName: "governingSchema",
-      displayName: "governingSchema",
-      pluralDisplayName: "governingSchema",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkAdapterRoutesEvent = defineLink({
-  apiName: "adapterRoutesEvent",
-  one: {
     object: objXrpcAdapter,
     metadata: {
       apiName: "routedEvents",
@@ -279,20 +323,34 @@ export const linkAdapterRoutesEvent = defineLink({
       visibility: "NORMAL",
     },
   },
-  toMany: {
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkValidatesAgainstSchema = defineLink({
+  apiName: "validatesAgainstSchema",
+  one: {
     object: objOcelEvent,
     metadata: {
-      apiName: "routingAdapter",
-      displayName: "routingAdapter",
-      pluralDisplayName: "routingAdapter",
+      apiName: "governingSchemas",
+      displayName: "governingSchemas",
+      pluralDisplayName: "governingSchemas",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objKotobaSchema,
+    metadata: {
+      apiName: "validatedEvents",
+      displayName: "validatedEvents",
+      pluralDisplayName: "validatedEvents",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkEventPublishedAs = defineLink({
-  apiName: "eventPublishedAs",
+export const linkPublishesToAiueos = defineLink({
+  apiName: "publishesToAiueos",
   one: {
     object: objOcelEvent,
     metadata: {
@@ -305,18 +363,27 @@ export const linkEventPublishedAs = defineLink({
   toMany: {
     object: objAiueosPublication,
     metadata: {
-      apiName: "sourceEvent",
-      displayName: "sourceEvent",
-      pluralDisplayName: "sourceEvent",
+      apiName: "publishedEvent",
+      displayName: "publishedEvent",
+      pluralDisplayName: "publishedEvent",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkWaveGovernsMigration = defineLink({
-  apiName: "waveGovernsMigration",
+export const linkTracksMigration = defineLink({
+  apiName: "tracksMigration",
   one: {
+    object: objWasmModule,
+    metadata: {
+      apiName: "migrationWaves",
+      displayName: "migrationWaves",
+      pluralDisplayName: "migrationWaves",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
     object: objMigrationWave,
     metadata: {
       apiName: "migratedModules",
@@ -325,67 +392,66 @@ export const linkWaveGovernsMigration = defineLink({
       visibility: "NORMAL",
     },
   },
-  toMany: {
-    object: objWasmModule,
-    metadata: {
-      apiName: "governingWave",
-      displayName: "governingWave",
-      pluralDisplayName: "governingWave",
-      visibility: "NORMAL",
-    },
-  },
   manyForeignKeyProperty: "entityId",
 });
 
-export const actionVerifyEventPayload = defineCreateObjectAction({
-  objectType: objOcelEvent,
-  apiName: "verify-event-payload",
-  displayName: "Verify Event Payload",
-  description: "Cryptographically verify the payload hash of an Ocel event and set isVerified to true.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    eventName: reqStr(),
-    payloadHash: reqStr(),
-    schemaVersion: reqInt(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "ocelEventPipelineToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "ocelEventPipelineGovernedRecords",
+      displayName: "ocelEventPipelineGovernedRecords",
+      pluralDisplayName: "ocelEventPipelineGovernedRecords",
+      visibility: "NORMAL",
+    },
   },
+  toMany: {
+    object: objOcelEvent,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "ocelEventPipelineToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "ocelEventPipelineDomainItems",
+      displayName: "ocelEventPipelineDomainItems",
+      pluralDisplayName: "ocelEventPipelineDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objOcelEvent,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
 export const actionCompileWasmModule = defineCreateObjectAction({
   objectType: objWasmModule,
   apiName: "compile-wasm-module",
   displayName: "Compile WASM Module",
-  description: "Trigger recompilation of a WASM module from its Clojure source and update buildTimestamp and binarySizeBytes.",
+  description: "Compiles the source artifact into a WASM binary and records the compilation timestamp and source hash.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     moduleName: reqStr(),
-    sourceLanguage: reqStr(),
-    buildTimestamp: reqTs(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionPublishEventToAiueos = defineCreateObjectAction({
-  objectType: objAiueosPublication,
-  apiName: "publish-event-to-aiueos",
-  displayName: "Publish Event to AIUEOS",
-  description: "Create a new AIUEOS publication record linking an Ocel event to the dApp layer with provenance hash.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    publicationUri: reqStr(),
-    provenanceHash: reqStr(),
-    publishedAt: reqTs(),
+    sourceHash: reqStr(),
+    compiledAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -398,13 +464,51 @@ export const actionActivateXrpcAdapter = defineCreateObjectAction({
   objectType: objXrpcAdapter,
   apiName: "activate-xrpc-adapter",
   displayName: "Activate XRPC Adapter",
-  description: "Set an XRPC adapter to active status and record its deployed endpoint URL.",
+  description: "Activates the adapter, sets isActive to true, and records the activation timestamp.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     adapterName: reqStr(),
     endpointUrl: reqStr(),
-    requestCount: reqInt(),
+    isActive: reqBool(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionVerifyEventPayload = defineCreateObjectAction({
+  objectType: objOcelEvent,
+  apiName: "verify-event-payload",
+  displayName: "Verify Event Payload",
+  description: "Validates the event payload against the governing Kotoba schema and computes the payload digest.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    eventName: reqStr(),
+    payloadDigest: reqStr(),
+    emittedAt: reqTs(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionPublishEventToAiueos = defineCreateObjectAction({
+  objectType: objAiueosPublication,
+  apiName: "publish-event-to-aiueos",
+  displayName: "Publish Event to Aiueos",
+  description: "Creates a publication record and delivers the event payload to the Aiueos dApp endpoint.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    publicationDigest: reqStr(),
+    publishedAt: reqTs(),
+    retryCount: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -417,13 +521,13 @@ export const actionCompleteMigrationWave = defineCreateObjectAction({
   objectType: objMigrationWave,
   apiName: "complete-migration-wave",
   displayName: "Complete Migration Wave",
-  description: "Mark a migration wave as complete, setting completedAt and isComplete to true.",
+  description: "Marks the migration wave as complete, records the completion timestamp, and sets isComplete to true.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     waveNumber: reqInt(),
-    migrationPlan: reqStr(),
     startedAt: reqTs(),
+    completedAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

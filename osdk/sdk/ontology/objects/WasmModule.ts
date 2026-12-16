@@ -2,7 +2,6 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { OcelEvent } from './OcelEvent.js';
-import type { KotobaSchema } from './KotobaSchema.js';
 import type { MigrationWave } from './MigrationWave.js';
 import type {
   PropertyKeys as $PropertyKeys,
@@ -19,38 +18,39 @@ import type {
 
 export namespace WasmModule {
   export type PropertyKeys =
-    | 'binarySizeBytes'
-    | 'buildTimestamp'
+    | 'canonicalTargetId'
+    | 'compiledAt'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isPublicationReady'
+    | 'isCompiled'
     | 'moduleName'
-    | 'sourceLanguage'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'sourceHash'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly conformingModules: KotobaSchema.ObjectSet;
-    readonly governingWave: $SingleLinkAccessor<MigrationWave>;
-    readonly processingModule: $SingleLinkAccessor<OcelEvent>;
+    readonly compiledEvents: $SingleLinkAccessor<OcelEvent>;
+    readonly migrationWaves: MigrationWave.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'BinarySizeBytes'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly binarySizeBytes: $PropType['integer'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'BuildTimestamp'
+     *   display name: 'CompiledAt'
      */
-    readonly buildTimestamp: $PropType['timestamp'] | undefined;
+    readonly compiledAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -84,9 +84,9 @@ export namespace WasmModule {
     /**
      *   property status: active
      *
-     *   display name: 'IsPublicationReady'
+     *   display name: 'IsCompiled'
      */
-    readonly isPublicationReady: $PropType['boolean'] | undefined;
+    readonly isCompiled: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
@@ -96,9 +96,21 @@ export namespace WasmModule {
     /**
      *   property status: active
      *
-     *   display name: 'SourceLanguage'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly sourceLanguage: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SourceHash'
+     */
+    readonly sourceHash: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -141,7 +153,7 @@ export interface WasmModule extends $ObjectTypeDefinition {
     strictProps: WasmModule.StrictProps;
     requiredProps: 'entityId';
     apiName: 'WasmModule';
-    description: 'A compiled WebAssembly artifact produced from Clojure source, used for event processing.';
+    description: 'A compiled WebAssembly module used for event processing or validation.';
     displayName: 'WASM Module';
     icon: {
       type: 'blueprint';
@@ -150,15 +162,14 @@ export interface WasmModule extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      conformingModules: $ObjectMetadata.Link<KotobaSchema, true>;
-      governingWave: $ObjectMetadata.Link<MigrationWave, false>;
-      processingModule: $ObjectMetadata.Link<OcelEvent, false>;
+      compiledEvents: $ObjectMetadata.Link<OcelEvent, false>;
+      migrationWaves: $ObjectMetadata.Link<MigrationWave, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -167,15 +178,15 @@ export interface WasmModule extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'BinarySizeBytes'
+       *   display name: 'CanonicalTargetId'
        */
-      binarySizeBytes: $PropertyDef<'integer', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'BuildTimestamp'
+       *   display name: 'CompiledAt'
        */
-      buildTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      compiledAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -209,9 +220,9 @@ export interface WasmModule extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsPublicationReady'
+       *   display name: 'IsCompiled'
        */
-      isPublicationReady: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isCompiled: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -221,9 +232,21 @@ export interface WasmModule extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'SourceLanguage'
+       *   display name: 'OntologyVerificationState'
        */
-      sourceLanguage: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SourceHash'
+       */
+      sourceHash: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
