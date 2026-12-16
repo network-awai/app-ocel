@@ -2,115 +2,135 @@
 ; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
 ; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
 
-(ontology network.awai.oceleventnetwork.ontology
+(ontology network.awai.oceleventpipeline.ontology
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "network-awai/app-ocel")
-  (:iri-base "https://itonami.cloud/ns/ocel-event-network#")
+  (:iri-base "https://itonami.cloud/ns/ocel-event-pipeline#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
-  (class :ocel-event-network/OcelEvent
+  (class :ocel-event-pipeline/OcelEvent
     (:extends [:kotoba/Resource])
-    (:implements [:ocel-event-network/DomainGovernedArtifact])
-    (:primary-key :ocel-event-network/entityId)
-    (:required [:ocel-event-network/entityId :ocel-event-network/eventName :ocel-event-network/payloadHash :ocel-event-network/schemaVersion :ocel-event-network/emittedAt :ocel-event-network/isVerified])
-    (:invariant "payloadHash must be a valid SHA-256 hex string and schemaVersion must be a positive integer")
-    (:meaning "S-form envelope wrapping event payload with schema version and provenance metadata"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :ocel-event-pipeline/entityId)
+    (:required [:ocel-event-pipeline/entityId :ocel-event-pipeline/eventName :ocel-event-pipeline/payloadDigest :ocel-event-pipeline/emittedAt :ocel-event-pipeline/isPublished])
+    (:invariant "Every OcelEvent must carry a valid payloadDigest and reference exactly one KotobaSchema.")
+    (:meaning "governed-event"))
 
-  (class :ocel-event-network/WasmModule
+  (class :ocel-event-pipeline/WasmModule
     (:extends [:kotoba/Resource])
-    (:implements [:ocel-event-network/DomainGovernedArtifact])
-    (:primary-key :ocel-event-network/entityId)
-    (:required [:ocel-event-network/entityId :ocel-event-network/moduleName :ocel-event-network/sourceLanguage :ocel-event-network/buildTimestamp :ocel-event-network/binarySizeBytes :ocel-event-network/isPublicationReady])
-    (:invariant "sourceLanguage must be one of 'clojure' or 'clojurescript' and buildTimestamp must precede publicationTimestamp")
-    (:meaning "Tracks compilation provenance from Clojure source through WASM binary output"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :ocel-event-pipeline/entityId)
+    (:required [:ocel-event-pipeline/entityId :ocel-event-pipeline/moduleName :ocel-event-pipeline/sourceHash :ocel-event-pipeline/compiledAt :ocel-event-pipeline/isCompiled])
+    (:invariant "An OcelEvent may route to at most one active XrpcAdapter at any given time.")
+    (:meaning "routing-constraint"))
 
-  (class :ocel-event-network/KotobaSchema
+  (class :ocel-event-pipeline/XrpcAdapter
     (:extends [:kotoba/Resource])
-    (:implements [:ocel-event-network/DomainGovernedArtifact])
-    (:primary-key :ocel-event-network/entityId)
-    (:required [:ocel-event-network/entityId :ocel-event-network/schemaName :ocel-event-network/fieldCount :ocel-event-network/lastModifiedAt :ocel-event-network/isStrict])
-    (:invariant "endpointUrl must match the pattern ^https://[a-z0-9-]+'.workers'.dev")
-    (:meaning "Typed envelope for XRPC requests flowing through the adapter layer"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :ocel-event-pipeline/entityId)
+    (:required [:ocel-event-pipeline/entityId :ocel-event-pipeline/adapterName :ocel-event-pipeline/endpointUrl :ocel-event-pipeline/isActive :ocel-event-pipeline/activatedAt])
+    (:invariant "An AiueosPublication must have isDelivered=true and a non-null publishedAt before the source OcelEvent is marked isPublished=true.")
+    (:meaning "delivery-proof"))
 
-  (class :ocel-event-network/XrpcAdapter
+  (class :ocel-event-pipeline/KotobaSchema
     (:extends [:kotoba/Resource])
-    (:implements [:ocel-event-network/DomainGovernedArtifact])
-    (:primary-key :ocel-event-network/entityId)
-    (:required [:ocel-event-network/entityId :ocel-event-network/adapterName :ocel-event-network/endpointUrl :ocel-event-network/requestCount :ocel-event-network/avgLatencyMs :ocel-event-network/isActive])
-    (:invariant "provenanceHash must be non-empty and isImmutable must be true once publishedAt is set")
-    (:meaning "Immutable receipt recording a publication in the AIUEOS dApp with provenance chain"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :ocel-event-pipeline/entityId)
+    (:required [:ocel-event-pipeline/entityId :ocel-event-pipeline/schemaName :ocel-event-pipeline/version :ocel-event-pipeline/fieldCount :ocel-event-pipeline/isLocked])
+    (:invariant "A MigrationWave cannot be marked isComplete unless all associated WasmModules have isCompiled=true.")
+    (:meaning "migration-guard"))
 
-  (class :ocel-event-network/AiueosPublication
+  (class :ocel-event-pipeline/AiueosPublication
     (:extends [:kotoba/Resource])
-    (:implements [:ocel-event-network/DomainGovernedArtifact])
-    (:primary-key :ocel-event-network/entityId)
-    (:required [:ocel-event-network/entityId :ocel-event-network/publicationUri :ocel-event-network/provenanceHash :ocel-event-network/publishedAt :ocel-event-network/isImmutable])
-    (:invariant "waveNumber must be unique across all manifests and completedAt must be null when isComplete is false")
-    (:meaning "Manifest governing a migration wave with task tracking and completion gates"))
-
-  (class :ocel-event-network/MigrationWave
-    (:extends [:kotoba/Resource])
-    (:implements [:ocel-event-network/DomainGovernedArtifact])
-    (:primary-key :ocel-event-network/entityId)
-    (:required [:ocel-event-network/entityId :ocel-event-network/waveNumber :ocel-event-network/migrationPlan :ocel-event-network/startedAt :ocel-event-network/completedAt :ocel-event-network/isComplete])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :ocel-event-pipeline/entityId)
+    (:required [:ocel-event-pipeline/entityId :ocel-event-pipeline/publicationDigest :ocel-event-pipeline/publishedAt :ocel-event-pipeline/retryCount :ocel-event-pipeline/isDelivered])
     (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "A versioned migration wave tracking the TypeScript-native migration of the Ocel pipeline."))
+    (:meaning "A publication record tracking the delivery of an event to the Aiueos dApp."))
 
-  (relation :ocel-event-network/eventProcessedByModule
-    (:from :ocel-event-network/OcelEvent)
-    (:to :ocel-event-network/WasmModule)
-    (:foreign-key :ocel-event-network/entityId))
+  (class :ocel-event-pipeline/MigrationWave
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :ocel-event-pipeline/entityId)
+    (:required [:ocel-event-pipeline/entityId :ocel-event-pipeline/waveNumber :ocel-event-pipeline/startedAt :ocel-event-pipeline/completedAt :ocel-event-pipeline/isComplete])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A tracked migration wave for TypeScript-native migration of Ocel components."))
 
-  (relation :ocel-event-network/moduleConformsToSchema
-    (:from :ocel-event-network/WasmModule)
-    (:to :ocel-event-network/KotobaSchema)
-    (:foreign-key :ocel-event-network/entityId))
+  (relation :ocel-event-pipeline/compilesWasmModule
+    (:from :ocel-event-pipeline/OcelEvent)
+    (:to :ocel-event-pipeline/WasmModule)
+    (:foreign-key :ocel-event-pipeline/entityId))
 
-  (relation :ocel-event-network/adapterRoutesEvent
-    (:from :ocel-event-network/XrpcAdapter)
-    (:to :ocel-event-network/OcelEvent)
-    (:foreign-key :ocel-event-network/entityId))
+  (relation :ocel-event-pipeline/routesToAdapter
+    (:from :ocel-event-pipeline/OcelEvent)
+    (:to :ocel-event-pipeline/XrpcAdapter)
+    (:foreign-key :ocel-event-pipeline/entityId))
 
-  (relation :ocel-event-network/eventPublishedAs
-    (:from :ocel-event-network/OcelEvent)
-    (:to :ocel-event-network/AiueosPublication)
-    (:foreign-key :ocel-event-network/entityId))
+  (relation :ocel-event-pipeline/validatesAgainstSchema
+    (:from :ocel-event-pipeline/OcelEvent)
+    (:to :ocel-event-pipeline/KotobaSchema)
+    (:foreign-key :ocel-event-pipeline/entityId))
 
-  (relation :ocel-event-network/waveGovernsMigration
-    (:from :ocel-event-network/MigrationWave)
-    (:to :ocel-event-network/WasmModule)
-    (:foreign-key :ocel-event-network/entityId))
+  (relation :ocel-event-pipeline/publishesToAiueos
+    (:from :ocel-event-pipeline/OcelEvent)
+    (:to :ocel-event-pipeline/AiueosPublication)
+    (:foreign-key :ocel-event-pipeline/entityId))
 
-  (action :ocel-event-network/verify-event-payload
-    (:target :ocel-event-network/OcelEvent)
+  (relation :ocel-event-pipeline/tracksMigration
+    (:from :ocel-event-pipeline/WasmModule)
+    (:to :ocel-event-pipeline/MigrationWave)
+    (:foreign-key :ocel-event-pipeline/entityId))
+
+  (cross-relation :ocel-event-pipeline/ocelEventPipelineToRepositoryAnchor
+    (:from :ocel-event-pipeline/OcelEvent)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :ocel-event-pipeline/repositoryAnchorId))
+
+  (cross-relation :ocel-event-pipeline/ocelEventPipelineToCanonicalParent
+    (:from :ocel-event-pipeline/OcelEvent)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :ocel-event-pipeline/canonicalTargetId))
+
+  (action :ocel-event-pipeline/compile-wasm-module
+    (:target :ocel-event-pipeline/WasmModule)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Cryptographically verify the payload hash of an Ocel event and set isVerified to true."))
+    (:meaning "Compiles the source artifact into a WASM binary and records the compilation timestamp and source hash."))
 
-  (action :ocel-event-network/compile-wasm-module
-    (:target :ocel-event-network/WasmModule)
+  (action :ocel-event-pipeline/activate-xrpc-adapter
+    (:target :ocel-event-pipeline/XrpcAdapter)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Trigger recompilation of a WASM module from its Clojure source and update buildTimestamp and binarySizeBytes."))
+    (:meaning "Activates the adapter, sets isActive to true, and records the activation timestamp."))
 
-  (action :ocel-event-network/publish-event-to-aiueos
-    (:target :ocel-event-network/AiueosPublication)
+  (action :ocel-event-pipeline/verify-event-payload
+    (:target :ocel-event-pipeline/OcelEvent)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Create a new AIUEOS publication record linking an Ocel event to the dApp layer with provenance hash."))
+    (:meaning "Validates the event payload against the governing Kotoba schema and computes the payload digest."))
 
-  (action :ocel-event-network/activate-xrpc-adapter
-    (:target :ocel-event-network/XrpcAdapter)
+  (action :ocel-event-pipeline/publish-event-to-aiueos
+    (:target :ocel-event-pipeline/AiueosPublication)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Set an XRPC adapter to active status and record its deployed endpoint URL."))
+    (:meaning "Creates a publication record and delivers the event payload to the Aiueos dApp endpoint."))
 
-  (action :ocel-event-network/complete-migration-wave
-    (:target :ocel-event-network/MigrationWave)
+  (action :ocel-event-pipeline/complete-migration-wave
+    (:target :ocel-event-pipeline/MigrationWave)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Mark a migration wave as complete, setting completedAt and isComplete to true."))
+    (:meaning "Marks the migration wave as complete, records the completion timestamp, and sets isComplete to true."))
 
 )

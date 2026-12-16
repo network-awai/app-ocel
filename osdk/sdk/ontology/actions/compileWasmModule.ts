@@ -11,14 +11,14 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace compileWasmModule {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    binarySizeBytes: {
-      displayName: 'BinarySizeBytes';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
-      type: 'integer';
+      type: 'string';
     };
-    buildTimestamp: {
-      displayName: 'BuildTimestamp';
+    compiledAt: {
+      displayName: 'CompiledAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
@@ -53,8 +53,8 @@ export namespace compileWasmModule {
       nullable: false;
       type: 'string';
     };
-    isPublicationReady: {
-      displayName: 'IsPublicationReady';
+    isCompiled: {
+      displayName: 'IsCompiled';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
@@ -65,8 +65,20 @@ export namespace compileWasmModule {
       nullable: false;
       type: 'string';
     };
-    sourceLanguage: {
-      displayName: 'SourceLanguage';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    sourceHash: {
+      displayName: 'SourceHash';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -86,12 +98,12 @@ export namespace compileWasmModule {
   };
 
   /**
-   * Trigger recompilation of a WASM module from its Clojure source and update buildTimestamp and binarySizeBytes.
+   * Compiles the source artifact into a WASM binary and records the compilation timestamp and source hash.
    */
   export interface Params {
-    readonly binarySizeBytes?: ActionParam.PrimitiveType<'integer'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly buildTimestamp: ActionParam.PrimitiveType<'timestamp'>;
+    readonly compiledAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -103,11 +115,15 @@ export namespace compileWasmModule {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isPublicationReady?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isCompiled?: ActionParam.PrimitiveType<'boolean'> | null;
 
     readonly moduleName: ActionParam.PrimitiveType<'string'>;
 
-    readonly sourceLanguage: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly sourceHash: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +133,7 @@ export namespace compileWasmModule {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Trigger recompilation of a WASM module from its Clojure source and update buildTimestamp and binarySizeBytes.
+     * Compiles the source artifact into a WASM binary and records the compilation timestamp and source hash.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: compileWasmModule.Params,
@@ -132,29 +148,31 @@ export namespace compileWasmModule {
 }
 
 /**
- * Trigger recompilation of a WASM module from its Clojure source and update buildTimestamp and binarySizeBytes.
+ * Compiles the source artifact into a WASM binary and records the compilation timestamp and source hash.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"integer">} [binarySizeBytes]
- * @param {ActionParam.PrimitiveType<"timestamp">} buildTimestamp
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} compiledAt
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isPublicationReady]
+ * @param {ActionParam.PrimitiveType<"boolean">} [isCompiled]
  * @param {ActionParam.PrimitiveType<"string">} moduleName
- * @param {ActionParam.PrimitiveType<"string">} sourceLanguage
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} sourceHash
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface compileWasmModule extends ActionDefinition<compileWasmModule.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'compileWasmModule';
-    description: 'Trigger recompilation of a WASM module from its Clojure source and update buildTimestamp and binarySizeBytes.';
+    description: 'Compiles the source artifact into a WASM binary and records the compilation timestamp and source hash.';
     displayName: 'Compile WASM Module';
     modifiedEntities: {
       WasmModule: {

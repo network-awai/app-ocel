@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { WasmModule } from './WasmModule.js';
+import type { OcelEvent } from './OcelEvent.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,23 +17,32 @@ import type {
 
 export namespace KotobaSchema {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'fieldCount'
     | 'governanceStatus'
-    | 'isStrict'
-    | 'lastModifiedAt'
+    | 'isLocked'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'schemaName'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'version';
 
   export interface Links {
-    readonly governingSchema: $SingleLinkAccessor<WasmModule>;
+    readonly validatedEvents: $SingleLinkAccessor<OcelEvent>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -73,15 +82,21 @@ export namespace KotobaSchema {
     /**
      *   property status: active
      *
-     *   display name: 'IsStrict'
+     *   display name: 'IsLocked'
      */
-    readonly isStrict: $PropType['boolean'] | undefined;
+    readonly isLocked: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastModifiedAt'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly lastModifiedAt: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -100,6 +115,12 @@ export namespace KotobaSchema {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'Version'
+     */
+    readonly version: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -130,8 +151,8 @@ export interface KotobaSchema extends $ObjectTypeDefinition {
     strictProps: KotobaSchema.StrictProps;
     requiredProps: 'entityId';
     apiName: 'KotobaSchema';
-    description: 'A Kotoba S-form type definition governing event shape and validation rules.';
-    displayName: 'Kotoba S-Form Schema';
+    description: 'A Kotoba S-form schema definition governing event structure and validation.';
+    displayName: 'Kotoba Schema';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -139,18 +160,24 @@ export interface KotobaSchema extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      governingSchema: $ObjectMetadata.Link<WasmModule, false>;
+      validatedEvents: $ObjectMetadata.Link<OcelEvent, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -190,15 +217,21 @@ export interface KotobaSchema extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsStrict'
+       *   display name: 'IsLocked'
        */
-      isStrict: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isLocked: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastModifiedAt'
+       *   display name: 'OntologyVerificationState'
        */
-      lastModifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -217,6 +250,12 @@ export interface KotobaSchema extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'Version'
+       */
+      version: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.KotobaSchema';
     status: 'ACTIVE';

@@ -1,5 +1,5 @@
 export type $ExpectedClientVersion = '2.96.0';
-export const $osdkMetadata = { extraUserAgent: '@itonami/ocel-event-network-osdk/1' };
+export const $osdkMetadata = { extraUserAgent: '@itonami/ocel-event-pipeline-osdk/1' };
 
 export const $ontologyRid = 'ri.ontology.main.ontology.network-awai-app-ocel-v1';
 /**

@@ -1,0 +1,42 @@
+; Markdown Documentation OaC Manifest for network-awai/app-ocel
+; Metadata + SHA-256 index only (full-text-held: false, ADR-0093 safe).
+
+(ontology network.awai.oceleventpipeline.docs
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:authority "network-awai/app-ocel")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba"])
+  (:md-count 5)
+  (:full-text-held false)
+
+  (instance :gov/DocumentationArtifact :md/doc-1
+    (:md/path "AGENTS.md")
+    (:md/role :doc)
+    (:md/bytes 4815)
+    (:md/sha256 "a019ad8310c48fd9b6f12d7b0e74d706ec0492f405d7300452fcd199e9cad523"))
+
+  (instance :gov/DocumentationArtifact :md/doc-2
+    (:md/path "docs/260327-ocel-ts-native-migration-plan.md")
+    (:md/role :doc)
+    (:md/bytes 1024)
+    (:md/sha256 "4a900265115d6a61a3cc925d1447c5efc452f22f899deb0aec432e789d6a3f7f"))
+
+  (instance :gov/DocumentationArtifact :md/doc-3
+    (:md/path "docs/ocel-event-aiueos-dapp.md")
+    (:md/role :doc)
+    (:md/bytes 2312)
+    (:md/sha256 "7577380d5a7e9a9bfe9be64b5e28b41cfc526a0f562d3470e3f85998ddcd7e79"))
+
+  (instance :gov/DocumentationArtifact :md/doc-4
+    (:md/path "kotoba/README.md")
+    (:md/role :readme)
+    (:md/bytes 2365)
+    (:md/sha256 "52041853c1a5fed81e5d666a855cbdb31d6270414206e48dcad570d3c2154d27"))
+
+  (instance :gov/DocumentationArtifact :md/doc-5
+    (:md/path "xrpc-adapter/README.md")
+    (:md/role :readme)
+    (:md/bytes 337)
+    (:md/sha256 "298b1f18f371b79fedd35bbb3a983333ddb81118c6edaa3c1db9922e13a86547"))
+
+)

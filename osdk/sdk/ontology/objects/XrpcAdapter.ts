@@ -17,8 +17,9 @@ import type {
 
 export namespace XrpcAdapter {
   export type PropertyKeys =
+    | 'activatedAt'
     | 'adapterName'
-    | 'avgLatencyMs'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'endpointUrl'
@@ -26,15 +27,22 @@ export namespace XrpcAdapter {
     | 'executionMode'
     | 'governanceStatus'
     | 'isActive'
-    | 'requestCount'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly routedEvents: OcelEvent.ObjectSet;
+    readonly routedEvents: $SingleLinkAccessor<OcelEvent>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'ActivatedAt'
+     */
+    readonly activatedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -44,9 +52,9 @@ export namespace XrpcAdapter {
     /**
      *   property status: active
      *
-     *   display name: 'AvgLatencyMs'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly avgLatencyMs: $PropType['double'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -92,9 +100,15 @@ export namespace XrpcAdapter {
     /**
      *   property status: active
      *
-     *   display name: 'RequestCount'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly requestCount: $PropType['integer'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +151,7 @@ export interface XrpcAdapter extends $ObjectTypeDefinition {
     strictProps: XrpcAdapter.StrictProps;
     requiredProps: 'entityId';
     apiName: 'XrpcAdapter';
-    description: 'A Cloudflare Worker adapter bridging AT Protocol XRPC endpoints to the Ocel event pipeline.';
+    description: 'An adapter instance that bridges Ocel events to XRPC endpoints.';
     displayName: 'XRPC Adapter';
     icon: {
       type: 'blueprint';
@@ -146,18 +160,24 @@ export interface XrpcAdapter extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      routedEvents: $ObjectMetadata.Link<OcelEvent, true>;
+      routedEvents: $ObjectMetadata.Link<OcelEvent, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'ActivatedAt'
+       */
+      activatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -167,9 +187,9 @@ export interface XrpcAdapter extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'AvgLatencyMs'
+       *   display name: 'CanonicalTargetId'
        */
-      avgLatencyMs: $PropertyDef<'double', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -215,9 +235,15 @@ export interface XrpcAdapter extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'RequestCount'
+       *   display name: 'OntologyVerificationState'
        */
-      requestCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

@@ -11,17 +11,23 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace activateXrpcAdapter {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    activatedAt: {
+      displayName: 'ActivatedAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
     adapterName: {
       displayName: 'AdapterName';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    avgLatencyMs: {
-      displayName: 'AvgLatencyMs';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
-      type: 'double';
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -62,14 +68,20 @@ export namespace activateXrpcAdapter {
     isActive: {
       displayName: 'IsActive';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'boolean';
     };
-    requestCount: {
-      displayName: 'RequestCount';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
-      nullable: false;
-      type: 'integer';
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,12 +98,14 @@ export namespace activateXrpcAdapter {
   };
 
   /**
-   * Set an XRPC adapter to active status and record its deployed endpoint URL.
+   * Activates the adapter, sets isActive to true, and records the activation timestamp.
    */
   export interface Params {
+    readonly activatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
     readonly adapterName: ActionParam.PrimitiveType<'string'>;
 
-    readonly avgLatencyMs?: ActionParam.PrimitiveType<'double'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -105,9 +119,11 @@ export namespace activateXrpcAdapter {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isActive?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isActive: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly requestCount: ActionParam.PrimitiveType<'integer'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +133,7 @@ export namespace activateXrpcAdapter {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Set an XRPC adapter to active status and record its deployed endpoint URL.
+     * Activates the adapter, sets isActive to true, and records the activation timestamp.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: activateXrpcAdapter.Params,
@@ -132,29 +148,31 @@ export namespace activateXrpcAdapter {
 }
 
 /**
- * Set an XRPC adapter to active status and record its deployed endpoint URL.
+ * Activates the adapter, sets isActive to true, and records the activation timestamp.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"timestamp">} [activatedAt]
  * @param {ActionParam.PrimitiveType<"string">} adapterName
- * @param {ActionParam.PrimitiveType<"double">} [avgLatencyMs]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} endpointUrl
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isActive]
- * @param {ActionParam.PrimitiveType<"integer">} requestCount
+ * @param {ActionParam.PrimitiveType<"boolean">} isActive
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface activateXrpcAdapter extends ActionDefinition<activateXrpcAdapter.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'activateXrpcAdapter';
-    description: 'Set an XRPC adapter to active status and record its deployed endpoint URL.';
+    description: 'Activates the adapter, sets isActive to true, and records the activation timestamp.';
     displayName: 'Activate XRPC Adapter';
     modifiedEntities: {
       XrpcAdapter: {
